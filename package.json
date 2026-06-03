@@ -1,19 +1,11 @@
 {
   "name": "chat-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "minimal-test.js",
+  "description": "Chat em tempo real usando Firebase Realtime Database + Vercel",
   "scripts": {
-    "start": "electron .",
-    "server": "node server.js"
+    "start": "npx serve ."
   },
-  "keywords": [],
+  "keywords": ["chat", "firebase", "vercel"],
   "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "electron": "^33.4.11",
-    "express": "^5.2.1",
-    "socket.io": "^4.8.3"
-  }
+  "license": "MIT"
 }

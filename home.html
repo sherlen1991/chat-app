@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quarteto Fantástico</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .chat-layout {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #16213e;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #533483, #0f3460);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sidebar-user-info h3 {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .sidebar-user-info span {
+      color: #4caf50;
+      font-size: 11px;
+    }
+
+    .sidebar-section {
+      padding: 16px 12px 8px;
+      color: #888;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #user-list {
+      list-style: none;
+      padding: 0 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    #user-list li {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #user-list li:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #user-list li::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      background: transparent;
+      color: #e0e0e0;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Chat principal */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #1a1a2e;
+    }
+
+    .chat-header {
+      padding: 18px 24px;
+      background: #16213e;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header h2 {
+      font-size: 18px;
+      color: #fff;
+    }
+
+    #typing-indicator {
+      font-size: 13px;
+      color: #aaa;
+      font-style: italic;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .message {
+      max-width: 65%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+
+    .message.self {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #533483, #0f3460);
+      border-bottom-right-radius: 4px;
+      color: #fff;
+    }
+
+    .message.other {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 4px;
+      color: #e0e0e0;
+    }
+
+    .message .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .message .username {
+      font-weight: 600;
+      color: #bb86fc;
+    }
+
+    .message.self .username {
+      color: #e0aaff;
+    }
+
+    .message .time {
+      color: #888;
+      font-size: 11px;
+    }
+
+    .message .text {
+      margin-top: 2px;
+    }
+
+    .message .media {
+      margin-top: 6px;
+    }
+
+    .message .media img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .message .media video {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 8px;
+    }
+
+    .message .media audio {
+      max-width: 100%;
+      height: 40px;
+      border-radius: 20px;
+    }
+
+    .system-message {
+      text-align: center;
+      font-size: 12px;
+      color: #888;
+      padding: 8px;
+      font-style: italic;
+    }
+
+    .message-form {
+      display: flex;
+      padding: 16px 24px;
+      gap: 12px;
+      background: #16213e;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #message-input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    #message-input::placeholder {
+      color: #666;
+    }
+
+    #message-input:focus {
+      border-color: #533483;
+    }
+
+    .btn-attach, .btn-mic {
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      background: transparent;
+      color: #e0e0e0;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+
+    .btn-attach:hover, .btn-mic:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #533483;
+    }
+
+    /* Gravação de áudio */
+    .btn-mic.recording {
+      background: #e53935;
+      border-color: #e53935;
+      color: #fff;
+      animation: pulse-mic 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-mic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .recording-bar {
+      display: none;
+      padding: 8px 24px;
+      background: #16213e;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      gap: 12px;
+      color: #e53935;
+      font-size: 13px;
+    }
+
+    .recording-bar.active {
+      display: flex;
+    }
+
+    .recording-bar .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e53935;
+      animation: blink-dot 1s ease-in-out infinite;
+    }
+
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .recording-bar #rec-timer {
+      font-variant-numeric: tabular-nums;
+      min-width: 40px;
+    }
+
+    .recording-bar .btn-stop-rec {
+      margin-left: auto;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #e53935;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-send {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #533483, #0f3460);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-send:hover {
+      opacity: 0.85;
+    }
+
+    /* Preview do arquivo selecionado */
+    .file-preview {
+      display: none;
+      padding: 8px 24px;
+      background: #16213e;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-preview.active {
+      display: flex;
+    }
+
+    .file-preview img,
+    .file-preview video {
+      height: 50px;
+      border-radius: 6px;
+    }
+
+    .file-preview .file-info {
+      flex: 1;
+      color: #aaa;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-preview .btn-remove-file {
+      background: none;
+      border: none;
+      color: #e0e0e0;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    /* Compress info */
+    .compress-info {
+      display: none;
+      padding: 4px 24px 8px;
+      background: #16213e;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    .compress-info.active {
+      display: block;
+    }
+
+    /* Scrollbar */
+    .messages::-webkit-scrollbar,
+    #user-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages::-webkit-scrollbar-track,
+    #user-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages::-webkit-scrollbar-thumb,
+    #user-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-layout">
+    <!-- Sidebar com perfil e usuários online -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-avatar" id="avatar-letter">?</div>
+        <div class="sidebar-user-info">
+          <h3 id="display-username">Carregando...</h3>
+          <span>Online</span>
+        </div>
+      </div>
+      <div class="sidebar-section">Online — <span id="online-count">0</span></div>
+      <ul id="user-list"></ul>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="logout()">Sair do Chat</button>
+      </div>
+    </aside>
+
+    <!-- Chat principal -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <h2>💬 Quarteto Fantástico</h2>
+        <span id="typing-indicator" class="hidden"></span>
+      </header>
+
+      <div id="messages" class="messages"></div>
+
+      <!-- Preview do arquivo selecionado -->
+      <div id="file-preview" class="file-preview">
+        <img id="file-preview-thumb" src="" alt="">
+        <span id="file-preview-name" class="file-info"></span>
+        <button type="button" class="btn-remove-file" onclick="clearFile()">✕</button>
+      </div>
+
+      <!-- Barra de gravação de áudio -->
+      <div id="recording-bar" class="recording-bar">
+        <div class="rec-dot"></div>
+        <span>Gravando</span>
+        <span id="rec-timer">0:00</span>
+        <button type="button" class="btn-stop-rec" onclick="stopRecording()">Enviar 🎤</button>
+      </div>
+
+      <!-- Info de compressão -->
+      <div id="compress-info" class="compress-info"></div>
+
+      <form id="message-form" class="message-form">
+        <input type="file" id="file-input" accept="image/*,video/*" hidden>
+        <button type="button" class="btn-attach" onclick="document.getElementById('file-input').click()">📎</button>
+        <button type="button" class="btn-mic" id="btn-mic" onclick="toggleRecording()">🎤</button>
+        <input type="text" id="message-input" placeholder="Digite sua mensagem..." autocomplete="off">
+        <button type="submit" class="btn-send">Enviar</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Lightbox para ampliar imagens -->
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('active')">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <script>
+    // Funções auxiliares (definidas primeiro)
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    function addMessage(user, text, type, time, media) {
+      const div = document.createElement('div');
+      div.classList.add('message', type);
+      const displayTime = time || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      let mediaHtml = '';
+      if (media) {
+        if (media.type === 'image') {
+          mediaHtml = `<div class="media"><img src="${media.data}" onclick="openLightbox(this.src)" loading="lazy"></div>`;
+        } else if (media.type === 'video') {
+          mediaHtml = `<div class="media"><video src="${media.data}" controls preload="metadata"></video></div>`;
+        } else if (media.type === 'audio') {
+          mediaHtml = `<div class="media"><audio src="${media.data}" controls preload="metadata"></audio></div>`;
+        }
+      }
+      const textHtml = text ? `<div class="text">${escapeHtml(text)}</div>` : '';
+      div.innerHTML = `
+        <div class="meta">
+          <span class="username">${user}</span>
+          <span class="time">${displayTime}</span>
+        </div>
+        ${mediaHtml}
+        ${textHtml}
+      `;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+      const div = document.createElement('div');
+      div.classList.add('system-message');
+      div.textContent = text;
+      messagesDiv.appendChild(div);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+
+    // Comprime imagem e retorna base64
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = (maxWidth / w) * h;
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const base64 = canvas.toDataURL('image/jpeg', quality);
+            resolve(base64);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Carrega perfil do usuário
+    const username = localStorage.getItem('chat_username');
+    if (!username) {
+      window.location.href = 'index.html';
+    }
+
+    // Exibe dados do perfil
+    document.getElementById('display-username').textContent = username;
+    document.getElementById('avatar-letter').textContent = username.charAt(0).toUpperCase();
+
+    // Elementos do DOM
+    const messageForm = document.getElementById('message-form');
+    const messageInput = document.getElementById('message-input');
+    const messagesDiv = document.getElementById('messages');
+    const userList = document.getElementById('user-list');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const onlineCount = document.getElementById('online-count');
+    const fileInput = document.getElementById('file-input');
+    const filePreview = document.getElementById('file-preview');
+    const filePreviewThumb = document.getElementById('file-preview-thumb');
+    const filePreviewName = document.getElementById('file-preview-name');
+    const compressInfo = document.getElementById('compress-info');
+    const btnMic = document.getElementById('btn-mic');
+    const recordingBar = document.getElementById('recording-bar');
+    const recTimer = document.getElementById('rec-timer');
+
+    // Inicializa Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Referências do banco
+    const messagesRef = db.ref('messages');
+    const onlineRef = db.ref('online');
+    const typingRef = db.ref('typing');
+
+    // Arquivo selecionado
+    let selectedFile = null;
+
+    // ---- GRAVAÇÃO DE ÁUDIO ----
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recInterval = null;
+    let recSeconds = 0;
+
+    function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        recSeconds = 0;
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          // Para todas as faixas do microfone
+          stream.getTracks().forEach(t => t.stop());
+
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+
+          // Máximo 2MB de áudio
+          if (blob.size > 2 * 1024 * 1024) {
+            alert('Áudio muito longo! Máximo 2MB.');
+            return;
+          }
+
+          const base64 = await blobToBase64(blob);
+          messagesRef.push({
+            username: username,
+            message: '',
+            mediaType: 'audio',
+            mediaData: base64,
+            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        btnMic.classList.add('recording');
+        recordingBar.classList.add('active');
+        recTimer.textContent = '0:00';
+
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = Math.floor(recSeconds / 60);
+          const s = recSeconds % 60;
+          recTimer.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+
+          // Para automaticamente após 2 minutos
+          if (recSeconds >= 120) {
+            stopRecording();
+          }
+        }, 1000);
+
+      } catch (err) {
+        console.error('Erro ao acessar microfone:', err);
+        alert('Não foi possível acessar o microfone. Verifique as permissões.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      isRecording = false;
+      btnMic.classList.remove('recording');
+      recordingBar.classList.remove('active');
+      clearInterval(recInterval);
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // ---- PRESENÇA ----
+    const myOnlineRef = onlineRef.push();
+    myOnlineRef.set({ username: username, joinedAt: firebase.database.ServerValue.TIMESTAMP });
+    myOnlineRef.onDisconnect().remove();
+
+    // Mensagem de entrada
+    messagesRef.push({
+      system: true,
+      text: `${username} entrou no chat`,
+      time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+
+    // Lista de usuários online
+    onlineRef.on('value', (snapshot) => {
+      const data = snapshot.val() || {};
+      const users = Object.values(data).map(u => u.username);
+      userList.innerHTML = '';
+      onlineCount.textContent = users.length;
+      users.forEach((user) => {
+        const li = document.createElement('li');
+        li.textContent = user;
+        userList.appendChild(li);
+      });
+    });
+
+    // ---- SELEÇÃO DE ARQUIVO ----
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const isImage = file.type.startsWith('image/');
+      const isVideo = file.type.startsWith('video/');
+
+      if (!isImage && !isVideo) {
+        alert('Envie apenas imagens ou vídeos.');
+        fileInput.value = '';
+        return;
+      }
+
+      const maxSize = isImage ? 5 * 1024 * 1024 : 3 * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert(`Arquivo muito grande! Máximo ${isImage ? '5MB' : '3MB'}.`);
+        fileInput.value = '';
+        return;
+      }
+
+      selectedFile = file;
+      filePreviewName.textContent = file.name;
+
+      const url = URL.createObjectURL(file);
+      if (isImage) {
+        filePreviewThumb.src = url;
+        filePreviewThumb.style.display = '';
+      } else {
+        filePreviewThumb.style.display = 'none';
+      }
+
+      filePreview.classList.add('active');
+      compressInfo.classList.add('active');
+      compressInfo.textContent = isVideo ? '📹 Vídeo será enviado (máx 3MB)' : '🖼️ Imagem será comprimida automaticamente';
+      fileInput.value = '';
+    });
+
+    function clearFile() {
+      selectedFile = null;
+      filePreview.classList.remove('active');
+      compressInfo.classList.remove('active');
+      filePreviewThumb.src = '';
+    }
+
+    // ---- ENVIAR MENSAGEM ----
+    messageForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = messageInput.value.trim();
+
+      if (!message && !selectedFile) return;
+
+      if (selectedFile) {
+        const file = selectedFile;
+        const isImage = file.type.startsWith('image/');
+        const mediaType = isImage ? 'image' : 'video';
+
+        compressInfo.textContent = '⏳ Comprimindo...';
+        clearFile();
+
+        try {
+          let mediaData;
+          if (isImage) {
+            mediaData = await compressImage(file, 800, 0.6);
+          } else {
+            mediaData = await readFileAsBase64(file);
+          }
+
+          compressInfo.classList.remove('active');
+
+          messagesRef.push({
+            username: username,
+            message: message,
+            mediaType: mediaType,
+            mediaData: mediaData,
+            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+
+          typingRef.child(username).remove();
+          messageInput.value = '';
+        } catch (err) {
+          console.error('Erro ao comprimir:', err);
+          alert('Erro ao processar arquivo.');
+          compressInfo.classList.remove('active');
+        }
+      } else {
+        messagesRef.push({
+          username: username,
+          message: message,
+          time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          timestamp: firebase.database.ServerValue.TIMESTAMP
+        });
+        typingRef.child(username).remove();
+        messageInput.value = '';
+      }
+    });
+
+    // ---- RECEBER MENSAGENS ----
+    messagesRef.limitToLast(100).on('child_added', (snapshot) => {
+      const data = snapshot.val();
+      if (data.system) {
+        addSystemMessage(data.text);
+      } else {
+        const type = data.username === username ? 'self' : 'other';
+        const media = data.mediaData ? { type: data.mediaType, data: data.mediaData } : null;
+        addMessage(data.username, data.message || '', type, data.time, media);
+      }
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    // ---- INDICADOR DE DIGITANDO ----
+    let typingTimeout;
+    messageInput.addEventListener('input', () => {
+      typingRef.child(username).set(true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        typingRef.child(username).remove();
+      }, 1500);
+    });
+    typingRef.child(username).onDisconnect().remove();
+
+    typingRef.on('value', (snapshot) => {
+      const data = snapshot.val() || {};
+      const typingUsers = Object.keys(data).filter(u => u !== username);
+      if (typingUsers.length > 0) {
+        typingIndicator.textContent = `${typingUsers.join(', ')} está digitando...`;
+        typingIndicator.classList.remove('hidden');
+      } else {
+        typingIndicator.classList.add('hidden');
+      }
+    });
+
+    // ---- LOGOUT ----
+    function logout() {
+      myOnlineRef.remove();
+      typingRef.child(username).remove();
+      localStorage.removeItem('chat_username');
+      window.location.href = 'index.html';
+    }
+
+    // Limpa ao fechar aba
+    window.addEventListener('beforeunload', () => {
+      myOnlineRef.remove();
+      typingRef.child(username).remove();
+    });
+  </script>
+</body>
+</html>

@@ -74,6 +74,32 @@ body {
   border-color: #533483;
 }
 
+/* Nome chips */
+.name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.name-chip {
+  padding: 8px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e0e0e0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.name-chip:hover {
+  background: rgba(83, 52, 131, 0.4);
+  border-color: #533483;
+  color: #fff;
+}
+
 #login-form button {
   width: 100%;
   padding: 14px;

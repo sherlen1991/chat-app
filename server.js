@@ -7,26 +7,36 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static(path.join(__dirname, 'renderer')));
+const PORT = process.env.PORT || 3000;
 
-const users = {};
+// Serve arquivos estáticos (index.html, home.html, etc.)
+app.use(express.static(path.join(__dirname)));
+
+// Usuários conectados: socketId -> username
+const users = new Map();
+
+function broadcastUserList() {
+  const list = Array.from(users.values());
+  io.emit('user list', list);
+}
 
 io.on('connection', (socket) => {
-  console.log('Um usuário conectou');
+  console.log('Novo socket conectado:', socket.id);
 
   socket.on('join', (username) => {
-    users[socket.id] = username;
+    if (!username) return;
+    users.set(socket.id, username);
+    console.log(`${username} entrou (${socket.id})`);
     socket.broadcast.emit('user joined', username);
-    io.emit('user list', Object.values(users));
-    console.log(`${username} entrou no chat`);
+    broadcastUserList();
   });
 
   socket.on('chat message', (data) => {
-    io.emit('chat message', {
-      username: data.username,
-      message: data.message,
-      time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-    });
+    console.log('Mensagem recebida do cliente', socket.id, data);
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const payload = { username: data.username, message: data.message, time };
+    console.log('Reenviando payload para todos:', payload);
+    io.emit('chat message', payload);
   });
 
   socket.on('typing', (username) => {
@@ -38,17 +48,18 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    const username = users[socket.id];
+    const username = users.get(socket.id);
     if (username) {
-      delete users[socket.id];
+      users.delete(socket.id);
       socket.broadcast.emit('user left', username);
-      io.emit('user list', Object.values(users));
-      console.log(`${username} saiu do chat`);
+      broadcastUserList();
+      console.log(`${username} saiu (${socket.id})`);
+    } else {
+      console.log('Socket desconectado:', socket.id);
     }
   });
 });
 
-const PORT = 3000;
 server.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
 });
